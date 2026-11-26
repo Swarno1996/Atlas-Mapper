@@ -1,0 +1,139 @@
+{
+ "concepts": {
+  "brief-and-intent": [
+   "re:\\bbrief\\b|\\bintent\\b|who is this human|audience|primary job"
+  ],
+  "domain-exploration": [
+   "re:domain|color world|signature|cultural|subject matter|vernacular"
+  ],
+  "surface-mode": [
+   "re:\\bpersuade\\b|\\boperate\\b|\\bexperience mode|\\bmode\\b|landing page|dashboard|marketing"
+  ],
+  "anti-default-slop": [
+   "re:slop|generic|template|default|cliche|ai[- ]generated|ai[- ]made|\\btells?\\b"
+  ],
+  "randomized-dealing": [
+   "re:\\bdeal\\b|dealt|concept-seed|\\broll\\b|history\\.json|random"
+  ],
+  "type-scale": [
+   "re:type scale|scale ratio|font-size|\\bratio\\b|modular scale|line-height|leading|measure|\\bch\\b"
+  ],
+  "typeface-choice": [
+   "re:typeface|font pairing|font famil|serif|sans|\\bInter\\b|google fonts|display face"
+  ],
+  "color-strategy": [
+   "re:palette|accent|60/30/10|colou?r strategy|saturat|hue"
+  ],
+  "color-tokens-oklch": [
+   "re:oklch|semantic token|primitive|--color|on-primary|token architecture"
+  ],
+  "dark-mode": [
+   "re:dark mode|dark theme|color-scheme|prefers-color-scheme"
+  ],
+  "spacing-density": [
+   "re:spacing|density|padding|base unit|4px|8px|whitespace|breath"
+  ],
+  "layout-composition": [
+   "re:layout|grid|composition|asymmetr|bento|column|section per screen|wrap"
+  ],
+  "hierarchy-focal": [
+   "re:hierarchy|focal|squint|emphasis|weight beats size"
+  ],
+  "depth-shadow-border": [
+   "re:shadow|border|elevation|depth|layering|ring"
+  ],
+  "radius": [
+   "re:radius|rounded|concentric"
+  ],
+  "design-system-file": [
+   "re:design\\.md|system\\.md|master\\.md|product\\.md|taste\\.md|design-system/"
+  ],
+  "components-primitives": [
+   "re:radix|headless|shadcn|primitive|component|cva|variant"
+  ],
+  "states": [
+   "re:hover|focus|disabled|loading|empty state|error state|skeleton|states"
+  ],
+  "forms": [
+   "re:\\bform\\b|forms|input|label|validation|autocomplete|placeholder"
+  ],
+  "motion-decision": [
+   "re:should (it|this) animate|purpose|frequency|keyboard-initiated|animate at all"
+  ],
+  "easing-duration": [
+   "re:ease-out|ease-in|cubic-bezier|duration|\\d{2,3}\\s?ms"
+  ],
+  "springs-gestures": [
+   "re:spring|gesture|drag|swipe|momentum|fling|sheet|velocity"
+  ],
+  "choreography-stagger": [
+   "re:stagger|choreograph|sequence|orchestrat|entrance"
+  ],
+  "reduced-motion": [
+   "re:reduced-motion|reduce motion|prefers-reduced"
+  ],
+  "animation-performance": [
+   "re:composit|transform and opacity|jank|frame budget|will-change|main thread|gpu"
+  ],
+  "scroll-effects": [
+   "re:scroll|parallax|pinned|scroll-linked"
+  ],
+  "webgl-shaders": [
+   "re:webgl|shader|three\\.?js|3d"
+  ],
+  "accessibility": [
+   "re:contrast|wcag|aria|screen reader|accessib|alt text|a11y"
+  ],
+  "keyboard-focus": [
+   "re:keyboard|focus-visible|focus ring|tab order|skip link|tabindex"
+  ],
+  "touch-mobile": [
+   "re:touch|tap|44px|44\u00d744|mobile|safe-area|100vh|pointer: coarse"
+  ],
+  "responsive": [
+   "re:responsive|breakpoint|viewport|390|1440|clamp\\("
+  ],
+  "images-photos": [
+   "re:photo|image|picture|stock|render"
+  ],
+  "icons": [
+   "re:icon"
+  ],
+  "ux-copy": [
+   "re:copy|microcopy|label text|button label|sentence case|title case|voice|tone"
+  ],
+  "critique-review": [
+   "re:critique|review|audit|heuristic|nielsen|persona|score"
+  ],
+  "visual-verification": [
+   "re:screenshot|render|playwright|headless|shot|look at"
+  ],
+  "worst-case-data": [
+   "re:worst[- ]case|long names|edge case|break it|stress"
+  ],
+  "variants-prototyping": [
+   "re:variant|prototype|alternatives|options|picker"
+  ],
+  "learning-loop": [
+   "re:correction|learn|rule with|remember|save these patterns|future sessions"
+  ],
+  "data-viz": [
+   "re:chart|graph|legend|axis|sparkline|data viz"
+  ],
+  "brand-identity": [
+   "re:brand|logo|identity|cip|wordmark"
+  ],
+  "slides-banners": [
+   "re:slide|banner|deck|presentation"
+  ],
+  "react-performance": [
+   "re:rerender|re-render|bundle|waterfall|suspense|memo|server component"
+  ],
+  "i18n-rtl": [
+   "re:i18n|locale|rtl|intl\\.|translate"
+  ],
+  "library-choice": [
+   "re:library|dependency|sonner|vaul|cmdk|framer|motion\\.dev|gsap"
+  ]
+ }
+}

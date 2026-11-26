@@ -1,0 +1,126 @@
+{
+ "format": "ai-blueprint",
+ "version": "1.0",
+ "id": "bp_team-a_20261126",
+ "created": "2026-11-26T12:00:00Z",
+ "title": "Example blueprint (team-a)",
+ "source": {
+  "system": "claude.ai",
+  "account_label": "team-a",
+  "surfaces": [
+   "session"
+  ]
+ },
+ "scope": {
+  "included": [
+   "web/*",
+   "working-style/*"
+  ],
+  "excluded": [],
+  "gaps": []
+ },
+ "nodes": [
+  {
+   "id": "k_0ca376c26fb3",
+   "kind": "directive",
+   "domain": "working-style/debugging",
+   "title": "Diagnose before fixing",
+   "body": "Reproduce the bug and observe it, list candidate causes, run one cheap test to isolate the cause, then make one targeted change.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_5b992bb620d9",
+   "kind": "procedure",
+   "domain": "web/deploy",
+   "title": "Deploy a static site",
+   "body": "Build with npm run build, check the dist folder locally with a static server, then push to the main branch; the host deploys on push.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_c039d122726b",
+   "kind": "casebook",
+   "domain": "web/css",
+   "title": "Dropdown clipped inside card",
+   "body": "Symptom: menu cut off. Cause: overflow hidden on an ancestor. Fix: render the menu in a portal or use the popover API.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_a9d5fe40373e",
+   "kind": "environment",
+   "domain": "web/fonts",
+   "title": "Self host fonts",
+   "body": "Never load fonts from a third party CDN in production; self host with font-display swap and preload the main face.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "from": "k_c039d122726b",
+   "to": "k_0ca376c26fb3",
+   "rel": "related"
+  }
+ ],
+ "ledger": [
+  {
+   "seq": 1,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_0ca376c26fb3",
+   "note": ""
+  },
+  {
+   "seq": 2,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_5b992bb620d9",
+   "note": ""
+  },
+  {
+   "seq": 3,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_c039d122726b",
+   "note": ""
+  },
+  {
+   "seq": 4,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_a9d5fe40373e",
+   "note": ""
+  }
+ ],
+ "attachments": []
+}

@@ -1,0 +1,9 @@
+{
+ "concepts": {
+  "onboarding": ["onboarding", "first run", "welcome flow", "activation"],
+  "pricing": ["pricing", "price", "plans", "billing"],
+  "error-handling": ["error message", "error state", "retry", "re:fail(ed|ure|s)?"],
+  "accessibility": ["accessibility", "a11y", "screen reader", "contrast", "re:aria-\\w+"],
+  "deployment": ["deploy", "deployment", "release", "rollback", "ci/cd"]
+ }
+}

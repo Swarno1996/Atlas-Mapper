@@ -1,0 +1,120 @@
+{
+ "format": "ai-blueprint",
+ "version": "1.0",
+ "id": "bp_team-b_20261126",
+ "created": "2026-11-26T12:00:00Z",
+ "title": "Example blueprint (team-b)",
+ "source": {
+  "system": "claude.ai",
+  "account_label": "team-b",
+  "surfaces": [
+   "session"
+  ]
+ },
+ "scope": {
+  "included": [
+   "web/*",
+   "working-style/*"
+  ],
+  "excluded": [],
+  "gaps": []
+ },
+ "nodes": [
+  {
+   "id": "k_0ca376c26fb3",
+   "kind": "directive",
+   "domain": "working-style/debugging",
+   "title": "Diagnose before fixing",
+   "body": "Reproduce the bug and observe it, list candidate causes, run one cheap test to isolate the cause, then make one targeted change.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_5b992bb620d9",
+   "kind": "procedure",
+   "domain": "web/deploy",
+   "title": "Deploy a static site",
+   "body": "Build, run the test suite, then deploy with the host CLI to a preview URL and promote to production after a visual check.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_7bffada3c23a",
+   "kind": "decision",
+   "domain": "web/stack",
+   "title": "Use Astro for content sites",
+   "body": "Content heavy marketing sites use Astro because it ships no JavaScript by default.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  },
+  {
+   "id": "k_339455c77aca",
+   "kind": "environment",
+   "domain": "web/fonts",
+   "title": "Self hosting fonts",
+   "body": "Always use a font CDN in production because it is faster than self hosting.",
+   "confidence": "stated",
+   "sensitivity": "public",
+   "provenance": [
+    {
+     "type": "session",
+     "ref": "example",
+     "date": "2026-11"
+    }
+   ]
+  }
+ ],
+ "edges": [],
+ "ledger": [
+  {
+   "seq": 1,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_0ca376c26fb3",
+   "note": ""
+  },
+  {
+   "seq": 2,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_5b992bb620d9",
+   "note": ""
+  },
+  {
+   "seq": 3,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_7bffada3c23a",
+   "note": ""
+  },
+  {
+   "seq": 4,
+   "at": "2026-11-26T12:00:00Z",
+   "op": "add",
+   "node": "k_339455c77aca",
+   "note": ""
+  }
+ ],
+ "attachments": []
+}
