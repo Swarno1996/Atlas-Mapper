@@ -2,7 +2,7 @@
 
 ## design-skills/
 
-The map of seven design skill repos, generated with `design-skills.concepts.json`:
+The chart of eight design skill repos, generated with `design-skills.concepts.json`:
 
 ```bash
 python3 scripts/atlas.py map anthropic=<anthropics/skills>/skills/frontend-design \
@@ -10,10 +10,11 @@ python3 scripts/atlas.py map anthropic=<anthropics/skills>/skills/frontend-desig
   taste=<taste-skill>/skills/taste-skill impeccable=<impeccable>/.claude/skills/impeccable \
   emil=<emilkowalski/skills>/skills uiux=<ui-ux-pro-max-skill>/.claude/skills/ui-ux-pro-max \
   vercel=<vercel-labs/agent-skills>/skills/web-design-guidelines \
+  playwright=<microsoft/playwright>/packages/playwright-core/src/tools/skills \
   --concepts examples/design-skills.concepts.json --out examples/design-skills --tensions 25
 ```
 
-Snapshot of 26 November 2026. The sample lines in `atlas.html` and `tensions.md` are short quotes from those repos, used to show the tool's output, under their own licenses: anthropics/skills (Apache 2.0), Dammyjay93/interface-design (MIT), Leonxlnx/taste-skill (MIT), pbakaus/impeccable (Apache 2.0), emilkowalski/skills (MIT), nextlevelbuilder/ui-ux-pro-max-skill (MIT), vercel-labs/agent-skills (MIT).
+Snapshot of 28 November 2026. The sample lines in `atlas.html` and `tensions.md` are short quotes from those repos, used to show the tool's output, under their own licenses: anthropics/skills (Apache 2.0), Dammyjay93/interface-design (MIT), Leonxlnx/taste-skill (MIT), pbakaus/impeccable (Apache 2.0), emilkowalski/skills (MIT), nextlevelbuilder/ui-ux-pro-max-skill (MIT), vercel-labs/agent-skills (MIT), microsoft/playwright (Apache 2.0).
 
 ## Blueprints
 

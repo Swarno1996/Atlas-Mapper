@@ -74,7 +74,7 @@ Pairs of lines from different sources on the same concept where one prescribes a
 - **uiux:** - `bottom-nav-limit` - Bottom navigation max 5 items; use labels with icons (Material Design)
 - shared terms: icons, labels, navigation
 
-## 13. easing-duration
+## 13. dealt-moments
 
 - **interface-design:** - **Custom ease-out, never ease-in.** Built-in curves are too weak. Use `cubic-bezier(0.23, 1, 0.32, 1)` for entering/interactive; ease-in-out (`cubic-bezier(0.77, 0, 0.175, 1)`) for on-screen movement. `ease-in` delays the first frame — the moment the user is watching — and feels sluggish.
 - **emil:** **`ease-in` on UI is always a finding** — it starts slow, delaying the exact moment the user is watching. Built-in CSS easings are too weak for deliberate motion; plans should introduce strong custom curves (as tokens, matching repo conventions):

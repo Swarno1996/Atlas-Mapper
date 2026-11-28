@@ -134,6 +134,30 @@
   ],
   "library-choice": [
    "re:library|dependency|sonner|vaul|cmdk|framer|motion\\.dev|gsap"
+  ],
+  "originality-signature": [
+   "re:non.?replic|signature|unique to|could not copy|swap.{0,20}logo|template|generic|look alike|looks like every"
+  ],
+  "photographs-real": [
+   "re:photograph|stand.?in|licen[sc]ed photo|real photo|credits?"
+  ],
+  "dealt-moments": [
+   "re:\\bmoments?\\b|hero entrance|data-enter|dealt"
+  ],
+  "one-section-per-screen": [
+   "re:one section per screen|screens? tall|section-height|fold"
+  ],
+  "finish-gate": [
+   "re:\\bgate\\b|finish gate|checker|GATE:"
+  ],
+  "browser-automation": [
+   "re:playwright|headless|snapshot|screenshot|emulat|set-reduced-motion|set-color-scheme|forced-colors|trace"
+  ],
+  "component-gallery": [
+   "re:story gallery|\\bstor(y|ies)\\b|component test|mount\\("
+  ],
+  "real-icons": [
+   "re:real (full.colou?r )?icons?|brand icon|icons\\.mjs"
   ]
  }
 }
