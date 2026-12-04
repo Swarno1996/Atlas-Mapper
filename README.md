@@ -1,18 +1,18 @@
 <p align="center">
-  <img src="assets/star-chart.jpg" alt="Atlas Mapper's chart of eight design skill repositories drawn as an old celestial map: the sources as great stars on the rim, fifty three concepts as small stars between them, red where nearly every source speaks of the concept" width="100%" />
+  <img src="assets/star-chart.jpg" alt="Atlas Mapper's chart of the thirteen design skill repositories behind Design Atlas, drawn as an old celestial map: the sources as great stars on the rim, fifty three concepts as small stars between them, red where nearly every source speaks of the concept" width="100%" />
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2a2018?style=flat" alt="MIT" /></a>
   &nbsp;
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.1.0-9a2a1c?style=flat" alt="Version 1.1.0" /></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-1.2.0-9a2a1c?style=flat" alt="Version 1.2.0" /></a>
   &nbsp;
   <img src="https://img.shields.io/badge/python-standard%20library-2a2018?style=flat" alt="Standard library Python" />
 </p>
 
 **Atlas Mapper** charts what many knowledge sources say about the same things. Give it skills, documentation, playbooks, notes, exported chats, memory files or ai-blueprint files, and it shows which concepts they share, what only one of them knows, what nobody covers, and where two of them contradict each other. Then Claude uses that chart to build one knowledge base in which every concept has one owner and one answer.
 
-The chart above is real. It is the map of the eight design skill repositories that became [Design Atlas](https://github.com/Swarno1996/Design-Atlas), plotted from 32,435 lines.
+The chart above is real. It is the map of the thirteen design skill repositories behind [Design Atlas](https://github.com/Swarno1996/Design-Atlas), plotted from 17,856 lines. Eight came first; Hallmark, unslop, hairline, 21st MCP and Astryx joined later, and the map was drawn again with the same 53 concepts so every source sits on one chart.
 
 ## Why a chart first
 
@@ -100,7 +100,7 @@ Merges only add. Identical knowledge is skipped, new knowledge arrives with its 
 
 ## Examples
 
-- `examples/design-skills/`: the chart of eight design skill repos behind Design Atlas. Open `atlas.html`.
+- `examples/design-skills/`: the chart of the thirteen design skill repos behind Design Atlas. Open `atlas.html`.
 - `examples/team-a.blueprint.json` and `team-b.blueprint.json`: two small blueprints, charted in `examples/blueprints/`. Run `merge` on them to see an identical node, a conflict, a new node and a possible duplicate.
 
 ## Limits

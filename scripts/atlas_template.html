@@ -52,7 +52,7 @@
 </style>
 </head>
 <body>
-<main><svg id="g" viewBox="0 0 1000 1000" role="img" aria-label="Chart of sources on the rim and the concepts they share inside"></svg></main>
+<main><svg id="g" viewBox="-150 -10 1300 1020" role="img" aria-label="Chart of sources on the rim and the concepts they share inside"></svg></main>
 <aside>
   <h1>Atlas</h1>
   <div class="rule"></div>
@@ -125,11 +125,12 @@ function add(n, isSource) {
   if (isSource) el("circle", { r: r * .22, fill: "var(--paper)" }, g);
   const rank = order.indexOf(n);
   if (isSource) {
-    const ca = Math.cos(p.a), sa = Math.sin(p.a), anchor = ca > .2 ? "start" : ca < -.2 ? "end" : "middle";
-    const t = el("text", { class: "src-lbl", x: (r + 12) * ca, y: (r + 12) * sa + (anchor === "middle" ? (sa > 0 ? 16 : -6) : 6), "text-anchor": anchor }, g); t.textContent = n.id.toUpperCase();
+    const ca = Math.cos(p.a), sa = Math.sin(p.a), anchor = ca > .25 ? "start" : ca < -.25 ? "end" : "middle";
+    const lx = C + (R + 24) * ca - p.x, ly = C + (R + 24) * sa - p.y + (anchor === "middle" ? (sa > 0 ? 14 : -2) : 5);
+    const t = el("text", { class: "src-lbl", x: lx, y: ly, "text-anchor": anchor }, g); t.textContent = n.id.toUpperCase();
   } else if (rank < 28) {
     const label = n.id.replace(/-/g, " "), w = label.length * 6.4, bx = [p.x + r + 4, p.y - 9, p.x + r + 4 + w, p.y + 5];
-    if (placed.every(o => bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3])) {
+    if (placed.every(o => bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3]) && sources.every(q => { const o = pos[q.id]; return !(o.x > bx[0] - 30 && o.x < bx[2] + 30 && o.y > bx[1] - 30 && o.y < bx[3] + 30); })) {
       placed.push(bx); const t = el("text", { class: "lbl", x: r + 4, y: 4, fill: shared ? "var(--red)" : "var(--ink)" }, g); t.textContent = label;
       if (shared) t.style.fill = "var(--red)";
     }

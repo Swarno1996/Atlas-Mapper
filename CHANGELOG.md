@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0, 4 December 2026
+
+- The design skills example now covers all thirteen repos behind Design Atlas: Hallmark, unslop, hairline, 21st MCP and Astryx joined the first eight. Same 53 concepts, 17,856 lines, 438 links.
+- `atlas.html`: source names sit outside the rim, so charts with many sources stay readable; concept names that would run under a source star are left to the detail panel.
+- README plates redrawn from the new map.
+
 ## 1.1.0, 28 November 2026
 
 - `atlas.html` redrawn as a chart: sources as great stars on the rim, concepts drawn toward the sources that speak of them most, a fixed and repeatable layout instead of a force simulation, keyboard access, and a night chart in dark mode.

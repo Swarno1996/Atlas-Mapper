@@ -1,4 +1,4 @@
-"""Atlas Mapper hero: a real mapping of eight design skill sources drawn as a celestial chart."""
+"""Atlas Mapper hero: a real mapping of the thirteen design skill sources behind Design Atlas drawn as a celestial chart."""
 import json
 import math
 import sys
@@ -8,7 +8,7 @@ from inkkit import *
 d = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
 W, H = 2400, 1400
-cx, cy, R = 1560, 700, 600
+cx, cy, R = 1450, 700, 580
 body = [paper(W, H, seed=41, tone="#ece2cb")]
 
 sources = d["sources"]
@@ -113,7 +113,7 @@ for rank, (c, (x, y, tot, n)) in enumerate(order):
         label = c.replace("-", " ")
         tw = text_width(label, "italic", 21)
         bx = (x + r + 6, y - 12, x + r + 6 + tw, y + 8)
-        if all(bx[2] < l[0] or bx[0] > l[2] or bx[3] < l[1] or bx[1] > l[3] for l in labelled) and bx[2] < cx + R - 10:
+        if all(bx[2] < l[0] or bx[0] > l[2] or bx[3] < l[1] or bx[1] > l[3] for l in labelled) and bx[2] < cx + R - 10 and all(not (bx[0] - 50 < sx < bx[2] + 50 and bx[1] - 50 < sy < bx[3] + 50) for sx, sy, _ in spos.values()):
             labelled.append(bx)
             body.append(text(x + r + 6, y + 6, label, "italic", 21, col, "start", opacity=0.92))
 
@@ -123,11 +123,11 @@ for s, (x, y, a) in spos.items():
     body.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(r + 7), "#ece2cb"))
     body.append(star(x, y, r, INK, s, 8))
     body.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(r * 0.22), "#ece2cb"))
-    lx, ly = x + (r + 20) * math.cos(a), y + (r + 20) * math.sin(a)
-    anchor = "start" if math.cos(a) > 0.2 else ("end" if math.cos(a) < -0.2 else "middle")
+    lx, ly = cx + (R + 40) * math.cos(a), cy + (R + 40) * math.sin(a)
+    anchor = "start" if math.cos(a) > 0.25 else ("end" if math.cos(a) < -0.25 else "middle")
     if anchor == "middle":
-        ly += 26 if math.sin(a) > 0 else -14
-    body.append(text(lx, ly + 8, s.upper(), "sc", 28, INK, anchor, spacing=5))
+        ly += 22 if math.sin(a) > 0 else -6
+    body.append(text(lx, ly + 8, s.upper(), "sc", 25, INK, anchor, spacing=4))
 
 # cartouche and legend
 x0, y0, cw = 96, 96, 610
@@ -135,12 +135,12 @@ body.append(text(x0, y0 + 70, "ATLAS MAPPER", "sc", 68, INK, "start", spacing=6)
 body.append(stroke(jitter_line([(x0, y0 + 98), (x0 + 430, y0 + 98)], 1, "u"), 1.8, "u", color=RED))
 notes = ["A chart of where knowledge overlaps.",
          "",
-         "Eight design skill repositories, read line",
+         "Thirteen design skill repositories, read line",
          "by line and tagged with fifty three concepts.",
          "The great stars on the rim are the sources.",
          "Each small star is a concept, drawn toward",
          "the sources that speak of it most.",
-         "Red stars are spoken of by seven or eight:",
+         "Red stars are spoken of by twelve or more:",
          "there a merged skill must keep one rule",
          "and one wording."]
 for k, l in enumerate(notes):
