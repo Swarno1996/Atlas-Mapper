@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0, 6 December 2026
+
+- `query`: answers a question from the map, returning only the lines it needs with file and line, inside a token budget, and says what reading the top source whole would cost.
+- `map` also writes `tree.md` (families of sources, what each works with, bridges between families) and `index.json` (every line with file, line number and concepts).
+- `atlas.html`: sources grouped by family, each family under its own wash on the rim, a families list beside the chart; the red star key shows only when a concept is shared by nearly every source.
+- License files, font OFL files and `requirements.txt` are no longer read as content.
+- The example is now a mixed library of twenty two public skills (documents, visual design, video, writing, building, testing). The design skills map moved to the Design Atlas repo, where it belongs.
+- README and plates redrawn around the new example.
+
 ## 1.2.0, 4 December 2026
 
 - The design skills example now covers all thirteen repos behind Design Atlas: Hallmark, unslop, hairline, 21st MCP and Astryx joined the first eight. Same 53 concepts, 17,856 lines, 438 links.

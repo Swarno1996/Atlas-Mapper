@@ -1,0 +1,31 @@
+{
+ "title": "ATLAS MAPPER",
+ "notes": [
+  "A chart of a skill library.",
+  "",
+  "Twenty two skills, from pictures and slides",
+  "to video, copy and code, read line by line",
+  "and tagged with thirty eight concepts.",
+  "Each skill is a great star on the rim; skills",
+  "that speak of the same things share a family",
+  "and a wash. Small stars are the concepts."
+ ],
+ "red_from": 99,
+ "family_names": {
+  "1": "Visual design",
+  "2": "Office documents",
+  "3": "Building with Claude",
+  "4": "Writing and editing",
+  "5": "Web apps and testing",
+  "6": "Learning Claude",
+  "7": "Generative art",
+  "8": "Checking answers",
+  "9": "Video"
+ },
+ "label_size": 21,
+ "label_spacing": 3,
+ "concept_labels": 22,
+ "cx": 1500,
+ "R": 540,
+ "footer": "families found by atlas.py; names given after reading tree.md"
+}

@@ -1,23 +1,34 @@
 # Examples
 
-## design-skills/
+## skill-library/
 
-The chart of the thirteen design skill repos behind Design Atlas, generated with `design-skills.concepts.json`:
+A map of twenty two public skills that cover different kinds of work: visual design, office documents, building with Claude, writing, web apps and testing, generative art, video, and more. Generated with `skill-library.concepts.json`:
 
 ```bash
-python3 scripts/atlas.py map anthropic=<anthropics/skills>/skills/frontend-design \
-  interface-design=<interface-design>/.claude/skills/interface-design \
-  taste=<taste-skill>/skills/taste-skill impeccable=<impeccable>/.claude/skills/impeccable \
-  emil=<emilkowalski/skills>/skills uiux=<ui-ux-pro-max-skill>/.claude/skills/ui-ux-pro-max \
-  vercel=<vercel-labs/agent-skills>/skills/web-design-guidelines \
-  playwright=<microsoft/playwright>/packages/playwright-core/src/tools/skills \
-  hallmark=<hallmark>/skills/hallmark unslop=<unslop>/skills/unslop \
-  hairline=<hairline>/skills 21st=<magic-mcp>/skills/21st-ui \
-  astryx=<astryx>/plugins/astryx/skills/astryx \
-  --concepts examples/design-skills.concepts.json --out examples/design-skills --tensions 25
+A=<anthropics/skills>/skills; M=<marketingskills>/skills
+python3 scripts/atlas.py map \
+  academy-guide=$A/academy-guide algorithmic-art=$A/algorithmic-art brand-guidelines=$A/brand-guidelines \
+  canvas-design=$A/canvas-design claude-api=$A/claude-api discernment-nudge=$A/discernment-nudge \
+  docx=$A/docx frontend-design=$A/frontend-design internal-comms=$A/internal-comms \
+  mcp-builder=$A/mcp-builder pdf=$A/pdf pptx=$A/pptx skill-creator=$A/skill-creator \
+  slack-gif-creator=$A/slack-gif-creator theme-factory=$A/theme-factory \
+  web-artifacts-builder=$A/web-artifacts-builder webapp-testing=$A/webapp-testing xlsx=$A/xlsx \
+  video=$M/video copywriting=$M/copywriting copy-editing=$M/copy-editing image=$M/image \
+  --concepts examples/skill-library.concepts.json --out examples/skill-library --tensions 25
 ```
 
-Snapshot of 4 December 2026. The sample lines in `atlas.html` and `tensions.md` are short quotes from those repos, used to show the tool's output, under their own licenses: anthropics/skills (Apache 2.0), Dammyjay93/interface-design (MIT), Leonxlnx/taste-skill (MIT), pbakaus/impeccable (Apache 2.0), emilkowalski/skills (MIT), nextlevelbuilder/ui-ux-pro-max-skill (MIT), vercel-labs/agent-skills (MIT), microsoft/playwright (Apache 2.0), nutlope/hallmark (MIT), lucasmarkes/hairline (MIT), 21st-dev/magic-mcp (ISC), meta/astryx (MIT), and heydamir/unslop by Damir Sokolovsky (CC BY 4.0, https://github.com/heydamir/unslop; quoted unchanged).
+Then try:
+
+```bash
+python3 scripts/atlas.py query examples/skill-library "how should I style captions in a product video" --budget 600
+```
+
+Sources, as of 6 December 2026:
+
+- [anthropics/skills](https://github.com/anthropics/skills) at commit `e4bb5d9`, eighteen skills, Apache 2.0 (`licenses/anthropics-skills.Apache-2.0.txt`). doc-coauthoring is left out because it carries no license file.
+- [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) at commit `7f27586`, four skills (video, copywriting, copy-editing, image), MIT, Copyright (c) 2025 Corey Haines (`licenses/marketingskills.MIT.txt`).
+
+`index.json`, `atlas.html` and `tensions.md` hold lines from those skills, extracted unchanged and split one per line, to show the tool's output. They stay under their own licenses. Family names in the README plate were given by reading `tree.md`; the tool names families only by their strongest concepts.
 
 ## Blueprints
 

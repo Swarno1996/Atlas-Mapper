@@ -11,9 +11,12 @@
     --paper:#ece2cb; --paper-deep:#e3d6b8; --ink:#2a2018; --ink-soft:rgba(42,32,24,.62);
     --hair:rgba(42,32,24,.16); --red:#9a2a1c; --serif:"IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
     --caps:"IM Fell English SC", "IM Fell English", Palatino, Georgia, serif;
+    /* watercolour washes, as hand-tinted atlases marked their regions */
+    --w0:#c9a24a; --w1:#6f9a86; --w2:#5d7aa6; --w3:#a8796a; --w4:#8d9a52; --w5:#8a6f9e; --w6:#b98a5e; --w7:#6f8a96; --w8:#4f8f95; --w9:#9c6f86;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper:#141a26; --paper-deep:#0f1420; --ink:#ecdfc2; --ink-soft:rgba(236,223,194,.66); --hair:rgba(236,223,194,.16); --red:#e0866f; }
+    :root { --paper:#141a26; --paper-deep:#0f1420; --ink:#ecdfc2; --ink-soft:rgba(236,223,194,.66); --hair:rgba(236,223,194,.16); --red:#e0866f;
+      --w0:#d8b36a; --w1:#86b39e; --w2:#8aa3cf; --w3:#c99384; --w4:#a9b56c; --w5:#a991bd; --w6:#d3a378; --w7:#93aebb; --w8:#79b3b8; --w9:#c193aa; }
   }
   html { color-scheme: light dark; }
   * { box-sizing: border-box; }
@@ -43,6 +46,13 @@
   text { fill:var(--ink); font-family:var(--serif); }
   .lbl { font-style:italic; font-size:13px; }
   .src-lbl { font-family:var(--caps); font-size:17px; letter-spacing:.12em; }
+  .many .src-lbl { font-size:14px; letter-spacing:.08em; }
+  #fams h3 { font:400 19px/1.1 var(--caps); letter-spacing:.06em; margin:0 0 8px; }
+  #fams button { all:unset; display:grid; grid-template-columns:22px minmax(0,1fr); gap:10px; padding:6px 0; cursor:pointer; width:100%; }
+  #fams button:focus-visible { outline:1.5px solid var(--red); outline-offset:3px; }
+  #fams .sw { width:18px; height:12px; margin-top:6px; border-radius:40% 55% 45% 60% / 60% 45% 55% 40%; opacity:.75; }
+  #fams b { font-weight:400; font-family:var(--caps); letter-spacing:.03em; }
+  #fams small { display:block; font-size:14px; font-style:italic; color:var(--ink-soft); }
   .node { cursor:pointer; outline:none; }
   .node:focus-visible .halo, .node.on .halo { stroke:var(--red); stroke-width:1.6; }
   .faded { opacity:.18; transition:opacity .25s ease; }
@@ -52,16 +62,17 @@
 </style>
 </head>
 <body>
-<main><svg id="g" viewBox="-150 -10 1300 1020" role="img" aria-label="Chart of sources on the rim and the concepts they share inside"></svg></main>
+<main><svg id="g" viewBox="-230 -10 1460 1020" role="img" aria-label="Chart of sources on the rim and the concepts they share inside"></svg></main>
 <aside>
   <h1>Atlas</h1>
   <div class="rule"></div>
-  <p>The great stars on the rim are your sources. Each small star is a concept, drawn toward the sources that speak of it most and sized by how often they do. Red stars are shared by nearly every source: there a merged skill keeps one rule and one wording.</p>
+  <p>The great stars on the rim are your sources. Each small star is a concept, drawn toward the sources that speak of it most and sized by how often they do.<span id="redp"> Red stars are shared by nearly every source: there a merged skill keeps one rule and one wording.</span></p>
   <div class="key">
     <div><svg viewBox="-14 -14 28 28"><path id="k1"/></svg>a source</div>
     <div><svg viewBox="-14 -14 28 28"><path id="k2"/></svg>a concept</div>
-    <div><svg viewBox="-14 -14 28 28"><path id="k3" style="fill:var(--red)"/></svg>a concept nearly all share</div>
+    <div id="redk"><svg viewBox="-14 -14 28 28"><path id="k3" style="fill:var(--red)"/></svg>a concept nearly all share</div>
   </div>
+  <div id="fams"></div>
   <div id="detail"><p>Choose any star, by pointer or with Tab and Enter, to read what ties it to the others.</p></div>
 </aside>
 <script>
@@ -76,13 +87,36 @@ document.getElementById("k2").setAttribute("d", star(7, 6));
 document.getElementById("k3").setAttribute("d", star(7, 6));
 ["k1","k2"].forEach(id => document.getElementById(id).style.fill = "var(--ink)");
 
-const sources = DATA.nodes.filter(n => n.type === "source");
+const fams = DATA.families || [];
+const famIdx = {}; fams.forEach((f, i) => famIdx[f.id] = i);
+const wash = i => `var(--w${i % 10})`;
+const sources = DATA.nodes.filter(n => n.type === "source")
+  .sort((a, b) => ((famIdx[a.family] ?? 999) - (famIdx[b.family] ?? 999)) || ((b.units || 0) - (a.units || 0)));
+if (sources.length > 16) svg.classList.add("many");
 const inner = DATA.nodes.filter(n => n.type !== "source");
 const units = {}; sources.forEach(s => units[s.id] = s.units || 1);
 const byTarget = {}; DATA.links.forEach(l => { (byTarget[l.target] = byTarget[l.target] || {})[l.source] = l.count; });
 const pos = {};
-sources.forEach((s, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / sources.length + .2; pos[s.id] = { x: C + R * .93 * Math.cos(a), y: C + R * .93 * Math.sin(a), a }; });
+// sources around the rim, family by family, with an empty slot between families
+const gaps = fams.length > 1 ? fams.length : 0, slots = sources.length + gaps, step = 2 * Math.PI / slots;
+let slot = 0;
+sources.forEach((s, i) => {
+  if (gaps && i && s.family !== sources[i - 1].family) slot++;
+  const a = -Math.PI / 2 + step * (slot + (gaps ? .5 : 0)) + (gaps ? 0 : .2);
+  pos[s.id] = { x: C + R * .93 * Math.cos(a), y: C + R * .93 * Math.sin(a), a };
+  slot++;
+});
 
+// family washes on the rim
+function arc(r, a0, a1) {
+  const p = a => `${(C + r * Math.cos(a)).toFixed(1)},${(C + r * Math.sin(a)).toFixed(1)}`;
+  return `M${p(a0)}A${r},${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${p(a1)}`;
+}
+if (gaps) fams.forEach((f, i) => {
+  const ms = sources.filter(s => s.family === f.id); if (!ms.length) return;
+  const a0 = pos[ms[0].id].a - step * .46, a1 = pos[ms[ms.length - 1].id].a + step * .46;
+  el("path", { d: arc(R + 5.5, a0, a1), fill: "none", stroke: wash(i), "stroke-width": 13, "stroke-opacity": .62 });
+});
 // graticule
 [1, .75, .5, .25].forEach((f, k) => el("circle", { cx: C, cy: C, r: R * f, fill: "none", stroke: "var(--ink)", "stroke-opacity": k ? .22 : .9, "stroke-width": k ? .8 : 1.8 }));
 el("circle", { cx: C, cy: C, r: R + 11, fill: "none", stroke: "var(--ink)", "stroke-width": .9 });
@@ -125,7 +159,7 @@ function add(n, isSource) {
   if (isSource) el("circle", { r: r * .22, fill: "var(--paper)" }, g);
   const rank = order.indexOf(n);
   if (isSource) {
-    const ca = Math.cos(p.a), sa = Math.sin(p.a), anchor = ca > .25 ? "start" : ca < -.25 ? "end" : "middle";
+    const ca = Math.cos(p.a), sa = Math.sin(p.a), anchor = ca > .1 ? "start" : ca < -.1 ? "end" : "middle";
     const lx = C + (R + 24) * ca - p.x, ly = C + (R + 24) * sa - p.y + (anchor === "middle" ? (sa > 0 ? 14 : -2) : 5);
     const t = el("text", { class: "src-lbl", x: lx, y: ly, "text-anchor": anchor }, g); t.textContent = n.id.toUpperCase();
   } else if (rank < 28) {
@@ -141,7 +175,25 @@ function add(n, isSource) {
   nodes.push({ n, g });
 }
 order.forEach(n => add(n, false));
+if (!inner.some(n => pos[n.id].n >= sources.length - 1)) { document.getElementById("redp").remove(); document.getElementById("redk").remove(); }
 sources.forEach(s => add(s, true));
+
+if (gaps) {
+  const box = document.getElementById("fams");
+  box.innerHTML = "<h3>Families</h3>";
+  const roman = n => ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"][n - 1] || String(n);
+  fams.forEach((f, i) => {
+    const ms = sources.filter(s => s.family === f.id).map(s => s.id);
+    const b = document.createElement("button");
+    b.innerHTML = `<span class="sw" style="background:${wash(i)}"></span><span><b>${roman(i + 1)}. ${esc(f.themes.slice(0, 2).join(", ").replace(/-/g, " "))}</b><small>${esc(ms.join(", "))}</small></span>`;
+    b.addEventListener("click", () => {
+      const keep = new Set(ms);
+      nodes.forEach(o => { o.g.classList.toggle("faded", o.n.type === "source" && !keep.has(o.n.id)); o.g.classList.remove("on"); });
+      links.forEach(l => { const on = keep.has(l.source); l.e.classList.toggle("lit", false); l.e.setAttribute("stroke-opacity", on ? .3 : .03); });
+    });
+    box.appendChild(b);
+  });
+}
 
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 function select(n, g) {

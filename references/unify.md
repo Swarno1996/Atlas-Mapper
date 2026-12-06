@@ -1,6 +1,6 @@
 # Unify: from a map to one knowledge base
 
-The method used to build Design Atlas from seven design skill repos. It works for any domain: engineering guidelines, support playbooks, sales methods, team handbooks.
+The method for turning a map into one knowledge base. It was first used to build Design Atlas, and works for any domain: engineering guidelines, support playbooks, sales methods, team handbooks, skill libraries.
 
 ## 1. Know what each source is
 

@@ -8,15 +8,19 @@ exported chats, memory files) and ai-blueprint files (*.blueprint.json, or
 Commands
   discover  propose a starting concept list from the sources
   map       tag every rule-sized line with concepts; write the atlas
-            (atlas.json, overlap.md, tensions.md, atlas.html)
+            (atlas.json, overlap.md, tensions.md, tree.md, index.json,
+            atlas.html)
+  query     answer from the map: the lines a task needs, with file and
+            line, inside a token budget, instead of reading whole sources
   validate  check an ai-blueprint file: ids, edges, required fields
   scan      look for emails, phone numbers, keys and hidden characters
   merge     plan an additive merge of one blueprint into another
 
 Examples
   python3 atlas.py discover src/a src/b --out concepts.json
-  python3 atlas.py map design=src/a motion=src/b --concepts concepts.json --out atlas
+  python3 atlas.py map docs=src/a handbook=src/b --concepts concepts.json --out atlas
   python3 atlas.py map work.blueprint.json personal.blueprint.json --out atlas
+  python3 atlas.py query atlas "captions for a product video" --budget 1500
   python3 atlas.py validate work.blueprint.json
   python3 atlas.py merge base.blueprint.json incoming.blueprint.json --plan plan.md --write merged.json
 
@@ -34,6 +38,7 @@ from collections import Counter, defaultdict
 TEXT_EXT = (".md", ".markdown", ".txt", ".rst", ".mdx")
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 MAX_BYTES = 2_000_000
+SKIP_FILES = re.compile(r"^(\w+[-_])?(license|licence|copying|notice|notices|ofl|third_party_notices)(\.(txt|md|markdown|rst))?$|^requirements.*\.txt$", re.I)
 STOP = set("""a about above after again against all also am an and any are as at be because been
 before being below between both but by can could did do does doing down during each few for from
 further had has have having he her here hers him his how i if in into is it its itself just me more
@@ -95,7 +100,7 @@ def is_blueprint_path(p):
 def iter_units(text):
     """Yield rule-sized pieces: bullets, table rows, short paragraphs, sentences."""
     in_code = False
-    for raw in text.splitlines():
+    for no, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
         if line.startswith("```"):
             in_code = not in_code
@@ -105,9 +110,9 @@ def iter_units(text):
         if len(line) > 400:
             for part in re.split(r"(?<=[.!?])\s+", line):
                 if len(part) > 20:
-                    yield part
+                    yield no, part
         elif len(line) > 15:
-            yield line
+            yield no, line
 
 
 def parse_source_args(items):
@@ -125,16 +130,20 @@ def parse_source_args(items):
 
 
 def read_sources(pairs):
-    """Return {label: [unit dict]} where a unit has text, file, and optional domain/kind."""
+    """Return {label: [unit dict]} where a unit has text, file, line, and optional domain/kind.
+    read_sources.chars holds the characters read per source, the cost of reading it whole."""
     data = {}
+    read_sources.chars = {}
     for label, path in pairs:
         units = []
         files = []
+        chars = 0
         if os.path.isdir(path):
             for dp, dns, fns in os.walk(path):
                 dns[:] = [d for d in dns if d not in SKIP_DIRS]
                 for f in sorted(fns):
-                    files.append(os.path.join(dp, f))
+                    if not SKIP_FILES.match(f):
+                        files.append(os.path.join(dp, f))
         elif os.path.isfile(path):
             files.append(path)
         else:
@@ -145,6 +154,7 @@ def read_sources(pairs):
             if is_blueprint_path(fp) or (fp.endswith(".json") and os.path.getsize(fp) < MAX_BYTES):
                 bp = load_blueprint(fp)
                 if bp:
+                    chars += os.path.getsize(fp)
                     for n in bp.get("nodes", []):
                         units.append({"text": (n.get("title", "") + ": " + n.get("body", "")).strip(),
                                       "file": rel, "domain": n.get("domain", ""), "kind": n.get("kind", ""),
@@ -153,9 +163,12 @@ def read_sources(pairs):
             if not fp.lower().endswith(TEXT_EXT) or os.path.getsize(fp) > MAX_BYTES:
                 continue
             with open(fp, encoding="utf-8", errors="ignore") as fh:
-                for u in iter_units(fh.read()):
-                    units.append({"text": u, "file": rel})
+                body = fh.read()
+            chars += len(body)
+            for no, u in iter_units(body):
+                units.append({"text": u, "file": rel, "line": no})
         data[label] = units
+        read_sources.chars[label] = chars
     return data
 
 
@@ -165,6 +178,11 @@ def load_concepts(path):
     with open(path, encoding="utf-8") as fh:
         raw = json.load(fh)
     raw = raw.get("concepts", raw)
+    load_concepts.raw = raw
+    return compile_concepts(raw)
+
+
+def compile_concepts(raw):
     compiled = {}
     for name, pats in raw.items():
         if isinstance(pats, str):
@@ -282,6 +300,141 @@ def find_tensions(data, edges, limit):
     found.sort(reverse=True)
     return found[:limit]
 
+# ---------------------------------------------------------------- tree
+
+def build_tree(labels, edges, data, min_count, threshold):
+    """Families of sources that speak of the same things, who works with whom, and the bridges.
+
+    Each source becomes a vector over concepts: the share of its lines on a concept, weighted
+    down for concepts nearly every source covers. Cosine similarity, then average linkage
+    clustering until no two groups are more alike than the threshold.
+    """
+    n = len(labels)
+    count = defaultdict(dict)
+    for (l, c), e in edges.items():
+        if e["count"] >= min_count:
+            count[l][c] = e["count"]
+    df = Counter(c for l in labels for c in count[l])
+    vec = {}
+    for l in labels:
+        size = float(len(data[l]) or 1)
+        vec[l] = {c: (k / size) * math.log((n + 1.0) / df[c]) for c, k in count[l].items()}
+
+    def cos(a, b):
+        va, vb = vec[a], vec[b]
+        dot = sum(v * vb.get(c, 0.0) for c, v in va.items())
+        na = math.sqrt(sum(v * v for v in va.values())) or 1.0
+        nb = math.sqrt(sum(v * v for v in vb.values())) or 1.0
+        return dot / (na * nb)
+
+    sim = {(a, b): cos(a, b) for a in labels for b in labels if a != b}
+    groups = [[l] for l in labels]
+    while len(groups) > 1:
+        best, pair = -1.0, None
+        for i in range(len(groups)):
+            for j in range(i + 1, len(groups)):
+                v = sum(sim[(a, b)] for a in groups[i] for b in groups[j]) / (len(groups[i]) * len(groups[j]))
+                if v > best:
+                    best, pair = v, (i, j)
+        if best < threshold:
+            break
+        i, j = pair
+        groups[i] = groups[i] + groups[j]
+        del groups[j]
+
+    def top_concepts(members, k):
+        tot = Counter()
+        for m in members:
+            for c, v in vec[m].items():
+                tot[c] += v / len(members)
+        return [c for c, _ in tot.most_common(k)]
+
+    families = []
+    for g in groups:
+        g.sort(key=lambda m: -len(data[m]))
+        families.append({"members": g, "themes": top_concepts(g, 3)})
+    families.sort(key=lambda f: (-len(f["members"]), f["members"][0]))
+    for k, f in enumerate(families, 1):
+        f["id"] = k
+    fam_of = {m: f["id"] for f in families for m in f["members"]}
+
+    works = {}
+    for l in labels:
+        others = sorted((o for o in labels if o != l), key=lambda o: -sim[(l, o)])[:3]
+        row = []
+        for o in others:
+            if sim[(l, o)] <= 0:
+                continue
+            shared = sorted(set(count[l]) & set(count[o]), key=lambda c: -min(vec[l][c], vec[o][c]))[:3]
+            row.append({"source": o, "through": shared, "similarity": round(sim[(l, o)], 3)})
+        works[l] = row
+
+    bridges = []
+    for a in range(len(families)):
+        for b in range(a + 1, len(families)):
+            fa, fb = families[a]["members"], families[b]["members"]
+            score = Counter()
+            for c in df:
+                ka = sum(1 for m in fa if c in count[m])
+                kb = sum(1 for m in fb if c in count[m])
+                if ka and kb:
+                    # pairs across the two families that share the concept, weighted toward distinctive concepts
+                    score[c] = (ka * kb) / float(len(fa) * len(fb)) * math.log((n + 1.0) / df[c]) * math.sqrt(ka * kb)
+            if score:
+                top = score.most_common(3)
+                bridges.append({"families": [families[a]["id"], families[b]["id"]],
+                                "through": [c for c, _ in top], "strength": round(top[0][1], 4)})
+    bridges.sort(key=lambda x: -x["strength"])
+    return {"families": families, "family_of": fam_of, "works_with": works, "bridges": bridges}
+
+
+def write_tree(path, tree, data):
+    fams = tree["families"]
+    name = {f["id"]: ", ".join(c.replace("-", " ") for c in f["themes"][:2]) for f in fams}
+    md = ["# Skill tree", "",
+          "Sources grouped into families by the concepts they speak of most. A family is named here by its strongest concepts; rename it to what its members are for. Use it to choose which source to load for a task, which ones to load together, and where one hands off to another.", "",
+          "Families: %d. Sources: %d." % (len(fams), sum(len(f["members"]) for f in fams)), "", "## Families", ""]
+    for f in fams:
+        md.append("### %d. %s" % (f["id"], name[f["id"]]))
+        md.append("")
+        md.append("Strongest concepts: %s." % ", ".join(c.replace("-", " ") for c in f["themes"]))
+        md.append("")
+        for m in f["members"]:
+            md.append("- %s (%d lines)" % (m, len(data[m])))
+        md.append("")
+    md += ["## Works with", "",
+           "For each source, the sources most alike in what they cover, and the concepts that tie them. Load these together, or hand off between them.", "",
+           "| source | works with | through |", "|---|---|---|"]
+    for f in fams:
+        for m in f["members"]:
+            row = tree["works_with"][m]
+            md.append("| %s | %s | %s |" % (m, ", ".join(r["source"] for r in row) or ".",
+                                             "; ".join(", ".join(c.replace("-", " ") for c in r["through"]) for r in row) or "."))
+    md += ["", "## Bridges between families", "",
+           "The concepts two families share most. This is where a task moves from one family to the other.", ""]
+    for b in tree["bridges"][:15]:
+        x, y = b["families"]
+        md.append("- %d and %d (%s / %s): %s" % (x, y, name[x], name[y], ", ".join(c.replace("-", " ") for c in b["through"])))
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(md) + "\n")
+
+
+def write_index(path, data, edges, concepts_raw, min_count):
+    """Everything query needs, so a question never has to reread the sources."""
+    tags = defaultdict(list)
+    for (l, c), e in edges.items():
+        for i in e["units"]:
+            tags[(l, i)].append(c)
+    units = []
+    for l, us in data.items():
+        for i, u in enumerate(us):
+            cs = sorted(tags.get((l, i), []))
+            units.append([l, u.get("file", ""), u.get("line", u.get("node", "")), u["text"], cs])
+    idx = {"version": 1, "chars": dict(getattr(read_sources, "chars", {})), "concepts": concepts_raw or {},
+           "units": units}
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(idx, fh, separators=(",", ":"))
+
 
 def cmd_map(a):
     pairs = parse_source_args(a.sources)
@@ -302,12 +455,18 @@ def cmd_map(a):
 
     labels = list(data)
     concept_names = sorted({c for (_, c) in edges} | set(concepts))
-    nodes = [{"id": l, "type": "source", "group": l.split("/")[0], "units": len(data[l])} for l in labels]
+    tree = build_tree(labels, edges, data, a.min_count, a.family_threshold)
+    nodes = [{"id": l, "type": "source", "group": l.split("/")[0], "units": len(data[l]),
+              "family": tree["family_of"][l]} for l in labels]
     nodes += [{"id": c, "type": "concept"} for c in concept_names]
     links = [{"source": l, "target": c, "count": e["count"], "samples": e["samples"]}
              for (l, c), e in edges.items() if e["count"] >= a.min_count]
     with open(os.path.join(a.out, "atlas.json"), "w", encoding="utf-8") as fh:
-        json.dump({"sources": labels, "concepts": concept_names, "nodes": nodes, "links": links}, fh, indent=1)
+        json.dump({"sources": labels, "concepts": concept_names, "nodes": nodes, "links": links,
+                   "families": [{"id": f["id"], "themes": f["themes"], "members": f["members"]} for f in tree["families"]],
+                   "works_with": tree["works_with"], "bridges": tree["bridges"]}, fh, indent=1)
+    write_tree(os.path.join(a.out, "tree.md"), tree, data)
+    write_index(os.path.join(a.out, "index.json"), data, edges, getattr(load_concepts, "raw", {}) if a.concepts else {}, a.min_count)
 
     groups = sorted({l.split("/")[0] for l in labels})
     strength = defaultdict(lambda: defaultdict(int))
@@ -351,13 +510,80 @@ def cmd_map(a):
     here = os.path.dirname(os.path.abspath(__file__))
     with open(os.path.join(here, "atlas_template.html"), encoding="utf-8") as fh:
         html = fh.read()
-    blob = json.dumps({"nodes": nodes, "links": links}).replace("</", "<\\/").replace("<!--", "<\\!--")
+    blob = json.dumps({"nodes": nodes, "links": links,
+                       "families": [{"id": f["id"], "themes": f["themes"], "size": len(f["members"])} for f in tree["families"]]}).replace("</", "<\\/").replace("<!--", "<\\!--")
     with open(os.path.join(a.out, "atlas.html"), "w", encoding="utf-8") as fh:
         fh.write(html.replace("/*ATLAS_DATA*/null", blob))
-    print("sources: %d  units: %d  concepts: %d  links: %d  shared: %d  unique: %d  gaps: %d  tensions: %d"
+    print("sources: %d  units: %d  concepts: %d  links: %d  shared: %d  unique: %d  gaps: %d  tensions: %d  families: %d"
           % (len(labels), sum(len(v) for v in data.values()), len(concept_names), len(links),
-             len(shared), len(single), len(empty), len(ten)))
-    print("wrote", ", ".join(os.path.join(a.out, f) for f in ("atlas.json", "overlap.md", "tensions.md", "atlas.html")))
+             len(shared), len(single), len(empty), len(ten), len(tree["families"])))
+    print("wrote", ", ".join(os.path.join(a.out, f) for f in ("atlas.json", "overlap.md", "tensions.md", "tree.md", "index.json", "atlas.html")))
+
+
+# ---------------------------------------------------------------- query
+
+def est_tokens(chars):
+    """Rough token count: about four characters per token for English text."""
+    return int(round(chars / 4.0))
+
+
+def cmd_query(a):
+    path = os.path.join(a.atlas, "index.json") if os.path.isdir(a.atlas) else a.atlas
+    if not os.path.exists(path):
+        sys.exit("no index.json in %s; run map first" % a.atlas)
+    with open(path, encoding="utf-8") as fh:
+        idx = json.load(fh)
+    text = " ".join(a.question)
+    rx = compile_concepts(idx.get("concepts", {})) if idx.get("concepts") else {}
+    hit_concepts = {c for c, r in rx.items() if r.search(text)}
+    words = {stem(w) for w in tokens(text)}
+    want = set(a.source or [])
+    # a one word question can only score one point a line; never ask for more than the question can give
+    floor = max(1, min(a.min_score, len(words)))
+    scored = []
+    for src, f, line, t, cs in idx["units"]:
+        if want and src not in want:
+            continue
+        uw = {stem(w) for w in tokens(t)}
+        overlap = len(words & uw)
+        cc = len(hit_concepts.intersection(cs))
+        if not overlap and not cc:
+            continue
+        score = 3 * cc + overlap
+        if score < floor:
+            continue
+        scored.append((score, src, f, line, t))
+    scored.sort(key=lambda x: -x[0])
+    # rank sources by their best five lines, so a large source does not win on volume alone
+    per = defaultdict(list)
+    for item in scored:
+        per[item[1]].append(item)
+    by_src = Counter({src: sum(x[0] for x in items[:5]) for src, items in per.items()})
+    ranked = [src for src, _ in by_src.most_common()]
+    # best lines first; on a tie, the line from the better ranked source
+    pos = {src: i for i, src in enumerate(ranked)}
+    queue = sorted(scored, key=lambda x: (-x[0], pos[x[1]]))
+    used, out = 0, []
+    for sc, src, f, line, t in queue:
+        cost = est_tokens(len(t) + len(src) + len(f) + 12)
+        if used + cost > a.budget:
+            break
+        used += cost
+        out.append((src, f, line, t))
+    total = sum(idx.get("chars", {}).values())
+    print("question: %s" % text)
+    print("concepts: %s" % (", ".join(sorted(hit_concepts)) or "none matched; using words only"))
+    print("sources that speak most of this: %s" % (", ".join("%s (%d)" % (s, v) for s, v in by_src.most_common(5)) or "none"))
+    print()
+    for src, f, line, t in out:
+        print("%s/%s:%s  %s" % (src, f, line, t))
+    print()
+    if out:
+        top = by_src.most_common(1)[0][0]
+        print("returned about %d tokens in %d line%s. Reading every mapped source whole would be about %d tokens; reading only %s whole, about %d."
+              % (used, len(out), "" if len(out) == 1 else "s", est_tokens(total), top, est_tokens(idx.get("chars", {}).get(top, 0))))
+    else:
+        print("nothing matched. Try other words, or add a concept for this topic and map again.")
 
 
 # ---------------------------------------------------------------- blueprint tools
@@ -535,7 +761,16 @@ def main():
     m.add_argument("--min-count", type=int, default=None, help="lines needed to count as covering a concept (default 2, or 1 for blueprints)")
     m.add_argument("--tensions", type=int, default=60, help="max tension candidates to list")
     m.add_argument("--domains", action="store_true", help="also use blueprint domains as concepts")
+    m.add_argument("--family-threshold", type=float, default=0.2, help="how alike sources must be to share a family (0 to 1, default 0.2)")
     m.set_defaults(func=cmd_map)
+
+    q = sub.add_parser("query", help="pull only the lines a question needs from a mapped atlas")
+    q.add_argument("atlas", help="the folder map wrote, or its index.json")
+    q.add_argument("question", nargs="+")
+    q.add_argument("--budget", type=int, default=1500, help="most tokens to return, estimated at four characters each (default 1500)")
+    q.add_argument("--source", action="append", help="limit to this source label; repeat for more")
+    q.add_argument("--min-score", type=int, default=2, help="drop lines scoring below this (default 2, lowered for one word questions)")
+    q.set_defaults(func=cmd_query)
 
     v = sub.add_parser("validate", help="check an ai-blueprint file")
     v.add_argument("file")

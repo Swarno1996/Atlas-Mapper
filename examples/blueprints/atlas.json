@@ -15,13 +15,15 @@
    "id": "team-a",
    "type": "source",
    "group": "team-a",
-   "units": 4
+   "units": 4,
+   "family": 1
   },
   {
    "id": "team-b",
    "type": "source",
    "group": "team-b",
-   "units": 4
+   "units": 4,
+   "family": 1
   },
   {
    "id": "domain:web/css",
@@ -109,5 +111,44 @@
     "Self hosting fonts: Always use a font CDN in production because it is faster than self hosting."
    ]
   }
- ]
+ ],
+ "families": [
+  {
+   "id": 1,
+   "themes": [
+    "domain:web/css",
+    "domain:web/stack",
+    "domain:working-style/debugging"
+   ],
+   "members": [
+    "team-a",
+    "team-b"
+   ]
+  }
+ ],
+ "works_with": {
+  "team-a": [
+   {
+    "source": "team-b",
+    "through": [
+     "domain:working-style/debugging",
+     "domain:web/deploy",
+     "domain:web/fonts"
+    ],
+    "similarity": 0.29
+   }
+  ],
+  "team-b": [
+   {
+    "source": "team-a",
+    "through": [
+     "domain:working-style/debugging",
+     "domain:web/deploy",
+     "domain:web/fonts"
+    ],
+    "similarity": 0.29
+   }
+  ]
+ },
+ "bridges": []
 }

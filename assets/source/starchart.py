@@ -1,4 +1,11 @@
-"""Atlas Mapper hero: a real mapping of the thirteen design skill sources behind Design Atlas drawn as a celestial chart."""
+"""A celestial chart plate drawn from a real atlas.json written by atlas.py map.
+
+usage: python3 starchart.py atlas.json out.svg plate.json
+
+plate.json holds the words: title, notes (lines; those from red_from on are red),
+family_names (family id -> a name a person gave it after reading tree.md), footer.
+Sources sit on the rim grouped by family, each family under its own watercolour wash.
+"""
 import json
 import math
 import sys
@@ -7,20 +14,46 @@ from inkkit import *
 
 d = json.load(open(sys.argv[1]))
 OUT = sys.argv[2]
+P = json.load(open(sys.argv[3]))
 W, H = 2400, 1400
-cx, cy, R = 1450, 700, 580
+cx, cy, R = P.get("cx", 1450), 700, P.get("R", 580)
+WASH = ["#c9a24a", "#6f9a86", "#5d7aa6", "#a8796a", "#8d9a52", "#8a6f9e", "#b98a5e", "#6f8a96", "#4f8f95", "#9c6f86"]
 body = [paper(W, H, seed=41, tone="#ece2cb")]
 
-sources = d["sources"]
 units = {n["id"]: n.get("units", 1) for n in d["nodes"] if n["type"] == "source"}
+fam = {n["id"]: n.get("family", 1) for n in d["nodes"] if n["type"] == "source"}
+fams = d.get("families", [])
+forder = {f["id"]: i for i, f in enumerate(fams)}
+sources = sorted(d["sources"], key=lambda s: (forder.get(fam[s], 99), -units[s]))
+gaps = len(fams) if len(fams) > 1 else 0
 links = defaultdict(dict)
 for l in d["links"]:
     links[l["target"]][l["source"]] = l["count"]
 
 spos = {}
+slots = len(sources) + gaps
+step = 2 * math.pi / slots
+slot = 0
 for i, s in enumerate(sources):
-    a = -math.pi / 2 + 2 * math.pi * i / len(sources) + 0.2
+    if gaps and i and fam[s] != fam[sources[i - 1]]:
+        slot += 1
+    a = -math.pi / 2 + step * (slot + (0.5 if gaps else 0)) + (0 if gaps else 0.2)
     spos[s] = (cx + R * 0.93 * math.cos(a), cy + R * 0.93 * math.sin(a), a)
+    slot += 1
+
+# family washes on the rim, laid down before the ink
+if gaps:
+    for i, f in enumerate(fams):
+        ms = [s for s in sources if fam[s] == f["id"]]
+        if not ms:
+            continue
+        a0, a1 = spos[ms[0]][2] - step * 0.46, spos[ms[-1]][2] + step * 0.46
+        n = max(8, int((a1 - a0) / 0.01))
+        rr = Rand("wash%d" % i)
+        for layer in range(3):
+            pts = [(cx + (R + 8 + rr.uni(-1.5, 1.5)) * math.cos(a0 + (a1 - a0) * k / n),
+                    cy + (R + 8 + rr.uni(-1.5, 1.5)) * math.sin(a0 + (a1 - a0) * k / n)) for k in range(n + 1)]
+            body.append(stroke(pts, 15 - layer * 3, "w%d%d" % (i, layer), color=WASH[i % len(WASH)], taper=0.08, pressure=0.25, opacity=0.32))
 
 # graticule: declination circles, hour spokes, ecliptic
 for k, f in enumerate((1.0, 0.75, 0.5, 0.25)):
@@ -37,7 +70,7 @@ for k in range(24):
         body.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="1.2"/>'
                     % (fmt(cx + R * math.cos(aa)), fmt(cy + R * math.sin(aa)), fmt(cx + (R + l + 4) * math.cos(aa)), fmt(cy + (R + l + 4) * math.sin(aa)), INK))
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"]
-for k in range(12):
+for k in range(0 if gaps else 12):  # hour numerals would read as family numbers
     a = -math.pi / 2 + 2 * math.pi * k / 12
     if any(abs(math.atan2(math.sin(a - v[2]), math.cos(a - v[2]))) < 0.3 for v in spos.values()):
         continue
@@ -109,7 +142,7 @@ for rank, (c, (x, y, tot, n)) in enumerate(order):
     r = 4 + 13 * math.sqrt(tot / tmax)
     col = RED if n >= len(sources) - 1 else INK
     body.append(star(x, y, r, col, c, 4 if r < 9 else 6))
-    if rank < 30:
+    if rank < P.get("concept_labels", 30):
         label = c.replace("-", " ")
         tw = text_width(label, "italic", 21)
         bx = (x + r + 6, y - 12, x + r + 6 + tw, y + 8)
@@ -124,37 +157,45 @@ for s, (x, y, a) in spos.items():
     body.append(star(x, y, r, INK, s, 8))
     body.append('<circle cx="%s" cy="%s" r="%s" fill="%s"/>' % (fmt(x), fmt(y), fmt(r * 0.22), "#ece2cb"))
     lx, ly = cx + (R + 40) * math.cos(a), cy + (R + 40) * math.sin(a)
-    anchor = "start" if math.cos(a) > 0.25 else ("end" if math.cos(a) < -0.25 else "middle")
+    anchor = "start" if math.cos(a) > 0.1 else ("end" if math.cos(a) < -0.1 else "middle")
     if anchor == "middle":
         ly += 22 if math.sin(a) > 0 else -6
-    body.append(text(lx, ly + 8, s.upper(), "sc", 25, INK, anchor, spacing=4))
+    body.append(text(lx, ly + 8, s.upper(), "sc", P.get("label_size", 25), INK, anchor, spacing=P.get("label_spacing", 4)))
 
-# cartouche and legend
-x0, y0, cw = 96, 96, 610
-body.append(text(x0, y0 + 70, "ATLAS MAPPER", "sc", 68, INK, "start", spacing=6))
+# cartouche and legend, words from plate.json
+x0, y0 = 96, 96
+body.append(text(x0, y0 + 70, P["title"], "sc", 68, INK, "start", spacing=6))
 body.append(stroke(jitter_line([(x0, y0 + 98), (x0 + 430, y0 + 98)], 1, "u"), 1.8, "u", color=RED))
-notes = ["A chart of where knowledge overlaps.",
-         "",
-         "Thirteen design skill repositories, read line",
-         "by line and tagged with fifty three concepts.",
-         "The great stars on the rim are the sources.",
-         "Each small star is a concept, drawn toward",
-         "the sources that speak of it most.",
-         "Red stars are spoken of by twelve or more:",
-         "there a merged skill must keep one rule",
-         "and one wording."]
+notes = P.get("notes", [])
+red_from = P.get("red_from", len(notes))
+y = y0 + 150
 for k, l in enumerate(notes):
     if l:
-        body.append(text(x0, y0 + 150 + k * 34, l, "italic" if k else "roman", 25 if k else 30, RED if k >= 7 else INK, "start"))
-ly0 = y0 + 560
-body.append(star(x0 + 22, ly0, 26, INK, "leg1", 8))
-body.append(text(x0 + 66, ly0 + 9, "a source", "italic", 23, INK, "start"))
-body.append(star(x0 + 22, ly0 + 62, 11, INK, "leg2", 6))
-body.append(text(x0 + 66, ly0 + 71, "a concept, by line count", "italic", 23, INK, "start"))
-body.append(star(x0 + 22, ly0 + 118, 11, RED, "leg3", 6))
-body.append(text(x0 + 66, ly0 + 127, "a concept nearly every source shares", "italic", 23, RED, "start"))
+        body.append(text(x0, y, l, "italic" if k else "roman", 25 if k else 30, RED if k >= red_from else INK, "start"))
+    y += 34
+names = P.get("family_names", {})
+if gaps:
+    y += 30
+    body.append(text(x0, y, "FAMILIES", "sc", 24, INK, "start", spacing=4))
+    y += 44
+    for i, f in enumerate(fams):
+        n = sum(1 for s in sources if fam[s] == f["id"])
+        body.append('<path d="%s" fill="%s" fill-opacity="0.62"/>'
+                    % (path_d(blob(x0 + 16, y - 8, 16, 9, "sw%d" % i, rough=0.12, harm=5), True), WASH[i % len(WASH)]))
+        label = "%s. %s" % (ROMAN[i] if i < len(ROMAN) else i + 1, names.get(str(f["id"]), ", ".join(c.replace("-", " ") for c in f["themes"][:2])))
+        body.append(text(x0 + 46, y, label, "italic", 23, INK, "start"))
+        body.append(text(x0 + 46 + text_width(label, "italic", 23) + 10, y, "(%d)" % n, "italic", 19, INK, "start", opacity=0.7))
+        y += 36
+y += 26
+body.append(star(x0 + 18, y - 8, 20, INK, "leg1", 8))
+body.append(text(x0 + 52, y, "a source", "italic", 22, INK, "start"))
+body.append(star(x0 + 218, y - 8, 10, INK, "leg2", 6))
+body.append(text(x0 + 238, y, "a concept", "italic", 22, INK, "start"))
+if any(v[3] >= len(sources) - 1 for v in cpos.values()):
+    body.append(star(x0 + 368, y - 8, 10, RED, "leg3", 6))
+    body.append(text(x0 + 388, y, "shared by nearly all", "italic", 22, RED, "start"))
 nunits = sum(units.values())
 body.append(text(x0, H - 150, "%s lines read, %d links drawn" % ("{:,}".format(nunits), len(d["links"])), "italic", 24, INK, "start"))
-body.append(text(x0, H - 116, "plotted by atlas.py from the sources themselves", "italic", 20, INK, "start", opacity=0.75))
+body.append(text(x0, H - 116, P.get("footer", "plotted by atlas.py from the sources themselves"), "italic", 20, INK, "start", opacity=0.75))
 body.append(frame(W, H, 34, "starframe"))
 open(OUT, "w").write(svg(W, H, "\n".join(body)))

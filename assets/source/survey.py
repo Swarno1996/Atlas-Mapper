@@ -7,8 +7,8 @@ W, H = 2400, 760
 b = [paper(W, H, seed=57, tone="#ece2cb")]
 stations = [
     ("discover", "I", "read the sources,", "propose the concepts"),
-    ("map", "II", "tag every line; write the", "overlap, the tensions, the chart"),
-    ("validate", "III", "check ids and edges,", "scan for keys and hidden marks"),
+    ("map", "II", "tag every line; write the chart,", "the skill tree and the index"),
+    ("query", "III", "answer from the index: only the", "lines a task needs, in a budget"),
     ("merge", "IV", "fold a blueprint into", "another, adding only"),
 ]
 xs = [420, 950, 1480, 2010]
